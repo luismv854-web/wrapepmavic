@@ -19,36 +19,290 @@
       --white: #ffffff;
       --muted: rgba(255, 255, 255, 0.78);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg-black); color: var(--white); font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
-    .app-shell { position: relative; width: 100%; height: 100dvh; max-width: 460px; margin: 0 auto; overflow: hidden; background: #111118; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85); }
-    .progress-bar-container { position: absolute; top: 14px; left: 12px; right: 12px; display: flex; gap: 5px; z-index: 40; }
-    .progress-segment { flex: 1; height: 3.5px; background: rgba(255, 255, 255, 0.25); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: var(--white); border-radius: 999px; transition: width 0.1s linear; }
-    .progress-segment.done .progress-fill { width: 100%; }
-    .top-bar { position: absolute; top: 26px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 40; }
-    .brand-pill { display: inline-flex; align-items: center; gap: 7px; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid rgba(255, 255, 255, 0.14); pointer-events: none; }
-    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
-    .top-right { display: flex; align-items: center; gap: 6px; }
-    .audio-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(8px); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 5px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
-    .audio-btn.playing { border-color: var(--neon-green); color: var(--neon-green); }
-    .slide-counter { font-size: 0.76rem; font-weight: 700; color: rgba(255, 255, 255, 0.85); background: rgba(0, 0, 0, 0.38); padding: 5px 10px; border-radius: 999px; pointer-events: none; }
-    .now-playing-chip { position: absolute; bottom: 64px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(10, 10, 14, 0.62); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 8px 13px; z-index: 35; pointer-events: none; }
-    .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; width: 16px; }
-    .eq-bar { width: 3px; height: 4px; border-radius: 999px; background: var(--neon-green); }
-    .eq-bars.active .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite; }
-    .eq-bars.active .eq-bar:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite; }
-    .eq-bars.active .eq-bar:nth-child(3) { animation: eqBounce 0.85s ease-in-out 0.3s infinite; }
-    @keyframes eqBounce { 0%, 100% { height: 3px; } 50% { height: 12px; } }
-    .tap-zone { position: absolute; top: 64px; bottom: 110px; width: 34%; z-index: 30; cursor: pointer; }
-    .tap-left { left: 0; }
-    .tap-right { right: 0; width: 66%; }
-    .slides-wrapper { position: relative; width: 100%; height: 100%; }
-    .slide { position: absolute; inset: 0; padding: 74px 22px 118px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; opacity: 0; transform: scale(0.96) translateY(10px); pointer-events: none; transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden; }
-    .slide.active { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; z-index: 10; }
-    .blob { position: absolute; border-radius: 50%; filter: blur(45px); opacity: 0.55; z-index: 0; animation: floatBlob 7s ease-in-out infinite alternate; }
-    @keyframes floatBlob { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(18px, -24px) scale(1.12); } }
-    .slide-content { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-black);
+      color: var(--white);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 460px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #111118;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Start Overlay for reliable mobile audio */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at 50% 25%, rgba(184, 107, 255, 0.28), transparent 55%),
+                  linear-gradient(160deg, #0b0714 0%, #1a0d2e 55%, #0c0c14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      gap: 18px;
+      transition: opacity 0.35s ease;
+    }
+
+    .start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .start-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--neon-green);
+      background: rgba(30, 215, 96, 0.12);
+      border: 1px solid rgba(30, 215, 96, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .start-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 8vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .start-title span {
+      display: block;
+      color: var(--neon-gold);
+    }
+
+    .start-btn {
+      margin-top: 6px;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      background: var(--neon-green);
+      color: #07130c;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(30, 215, 96, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .start-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Progress Bars */
+    .progress-bar-container {
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      gap: 5px;
+      z-index: 40;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--white);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .progress-segment.done .progress-fill {
+      width: 100%;
+    }
+
+    /* Top Header */
+    .top-bar {
+      position: absolute;
+      top: 26px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 45;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(8px);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-green);
+      box-shadow: 0 0 10px var(--neon-green);
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .audio-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      color: var(--white);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slide-counter {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(0, 0, 0, 0.42);
+      padding: 5px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .now-playing {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      max-width: 90%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--neon-gold);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Tap Zones */
+    .tap-zone {
+      position: absolute;
+      top: 88px;
+      bottom: 72px;
+      z-index: 30;
+      cursor: pointer;
+    }
+
+    .tap-left {
+      left: 0;
+      width: 34%;
+    }
+
+    .tap-right {
+      right: 0;
+      width: 66%;
+    }
+
+    /* Slides */
+    .slides-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 88px 22px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.96) translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(45px);
+      opacity: 0.55;
+      z-index: 0;
+      animation: floatBlob 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(18px, -24px) scale(1.12); }
+    }
+
+    .slide-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
     .theme-1 { background: linear-gradient(155deg, #120724 0%, #3a0ca3 52%, #f72585 100%); }
     .theme-2 { background: linear-gradient(155deg, #091e16 0%, #115e3b 50%, #1ed760 100%); }
     .theme-3 { background: linear-gradient(155deg, #24071c 0%, #7209b7 52%, #ff5ca8 100%); }
@@ -56,89 +310,288 @@
     .theme-5 { background: linear-gradient(155deg, #07192c 0%, #1d4ed8 55%, #38bdf8 100%); }
     .theme-6 { background: linear-gradient(155deg, #16091d 0%, #4c1d95 50%, #ec4899 100%); }
     .theme-7 { background: linear-gradient(160deg, #0b0b10 0%, #241138 55%, #1ed760 135%); }
-    .eyebrow { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.22); }
-    .hero-title { font-family: 'Syne', sans-serif; font-size: clamp(2.25rem, 8.8vw, 3.1rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
-    .hero-title span { display: block; color: var(--neon-gold); }
-    .big-stat { font-family: 'Syne', sans-serif; font-size: clamp(3.5rem, 14.5vw, 5rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.04em; text-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
-    .subtitle { font-size: 0.98rem; line-height: 1.44; color: var(--muted); max-width: 330px; font-weight: 500; }
-    .photo-card { width: 225px; height: 225px; border-radius: 26px; padding: 8px; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45); transform: rotate(-2.5deg); transition: transform 0.35s ease; }
-    .slide.active .photo-card { transform: rotate(0deg); }
-    .photo-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; display: block; background: #181822; }
-    .top-list { width: 100%; display: flex; flex-direction: column; gap: 9px; margin-top: 2px; }
-    .top-item { display: flex; align-items: center; gap: 12px; background: rgba(0, 0, 0, 0.34); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 9px 13px; text-align: left; }
-    .top-rank { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--neon-gold); min-width: 24px; }
-    .top-info { display: flex; flex-direction: column; gap: 2px; }
-    .top-title { font-size: 0.9rem; font-weight: 700; color: var(--white); }
-    .top-meta { font-size: 0.74rem; color: rgba(255, 255, 255, 0.72); }
-    .wrapped-poster { width: 100%; background: linear-gradient(160deg, #161622 0%, #241038 100%); border: 2px solid rgba(255, 255, 255, 0.22); border-radius: 26px; padding: 17px; text-align: left; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6); }
-    .poster-header { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
-    .poster-thumb { width: 62px; height: 62px; border-radius: 14px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.25); background: #0d0d14; }
-    .poster-title { font-family: 'Syne', sans-serif; font-size: 1.12rem; font-weight: 800; line-height: 1.1; }
-    .poster-sub { font-size: 0.74rem; color: var(--neon-green); font-weight: 700; margin-top: 3px; }
-    .poster-music-box { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 8px 10px; margin-bottom: 11px; }
-    .poster-music-list { display: flex; flex-direction: column; gap: 4px; max-height: 116px; overflow-y: auto; }
-    .poster-music-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.74rem; padding: 2px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.08); }
-    .poster-music-row:last-child { border-bottom: none; }
-    .poster-music-idx { color: var(--neon-green); font-weight: 800; flex-shrink: 0; }
-    .poster-music-name { font-weight: 700; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .poster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 13px; }
-    .poster-box { background: rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 9px; }
-    .poster-label { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.62); margin-bottom: 3px; }
-    .poster-val { font-size: 0.85rem; font-weight: 800; color: var(--white); }
-    .poster-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.7rem; font-weight: 700; color: var(--neon-gold); }
-    .bottom-controls { position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 40; }
-    .btn-nav { border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(8px); color: var(--white); padding: 9px 16px; border-radius: 999px; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: var(--neon-green); color: #07130c; border: none; }
-    .hint-text { font-size: 0.7rem; color: rgba(255, 255, 255, 0.7); font-weight: 600; }
+
+    .eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.1rem, 8.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-title span {
+      display: block;
+      color: var(--neon-gold);
+    }
+
+    .big-stat {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3.4rem, 14vw, 4.8rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      font-size: 0.96rem;
+      line-height: 1.42;
+      color: var(--muted);
+      max-width: 330px;
+      font-weight: 500;
+    }
+
+    .photo-card {
+      width: 220px;
+      height: 220px;
+      border-radius: 26px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      display: block;
+      background: #181822;
+    }
+
+    .top-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .top-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 15px;
+      padding: 9px 13px;
+      text-align: left;
+    }
+
+    .top-rank {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--neon-gold);
+      min-width: 22px;
+    }
+
+    .top-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .top-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .top-meta {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .wrapped-poster {
+      width: 100%;
+      background: linear-gradient(160deg, #161622 0%, #241038 100%);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 15px;
+      text-align: left;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .poster-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .poster-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #0d0d14;
+    }
+
+    .poster-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .poster-sub {
+      font-size: 0.74rem;
+      color: var(--neon-green);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .tracklist-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .poster-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+
+    .tracklist {
+      list-style: decimal;
+      padding-left: 18px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--white);
+    }
+
+    .poster-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--neon-gold);
+    }
+
+    .bottom-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 45;
+    }
+
+    .btn-nav {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      color: var(--white);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--neon-green);
+      color: #07130c;
+      border: none;
+    }
+
+    .hint-text {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- Entrada para garantizar sonido desde la página 1 -->
+    <div class="start-overlay" id="startOverlay">
+      <span class="start-badge">Edición Especial 2026</span>
+      <h1 class="start-title">Nuestro Wrapped <span>con música</span></h1>
+      <p class="subtitle">Toca abajo para empezar desde la Página 1 con sonido activado.</p>
+      <button class="start-btn" id="startBtn" type="button">▶ Abrir y escuchar</button>
+    </div>
+
     <div class="progress-bar-container" id="progressContainer"></div>
+
     <div class="top-bar">
-      <div class="brand-pill"><span class="brand-dot"></span><span>Nuestro Wrapped</span></div>
-      <div class="top-right">
-        <button type="button" id="audioToggleBtn" class="audio-btn playing">
-          <span id="audioIcon">🔊</span>
-          <span id="audioText">ON</span>
-        </button>
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span>Nuestro Wrapped</span>
+      </div>
+      <div class="top-right-group">
+        <button class="audio-btn" id="audioToggleBtn" type="button">🔊 Audio ON</button>
         <div class="slide-counter" id="slideCounter">1 / 7</div>
       </div>
     </div>
-    <div class="tap-zone tap-left" id="tapPrev"></div>
-    <div class="tap-zone tap-right" id="tapNext"></div>
-    <div class="slides-wrapper">
+
+    <div class="now-playing" id="nowPlaying">♪ EMHDM.mp3</div>
+
+    <div class="tap-zone tap-left" id="tapPrev" title="Anterior"></div>
+    <div class="tap-zone tap-right" id="tapNext" title="Siguiente"></div>
+
+    <div class="slides-wrapper" id="slidesWrapper">
+      <!-- Página 1 -->
       <section class="slide theme-1 active">
         <div class="blob" style="width:240px;height:240px;background:#ff5ca8;top:-40px;right:-40px;"></div>
-        <div class="blob" style="width:220px;height:220px;background:#38bdf8;bottom:20px;left:-60px;"></div>
         <div class="slide-content">
           <span class="eyebrow">Resumen Especial 2026</span>
           <h1 class="hero-title">Tu año más bonito <span>conmigo</span></h1>
-          <p class="subtitle">Recopilamos nuestras risas, fotos, canciones y momentos inolvidables en un solo lugar. Toca la pantalla para empezar.</p>
+          <p class="subtitle">Recopilamos nuestras risas, fotos, canciones y momentos inolvidables en un solo lugar.</p>
         </div>
       </section>
+
+      <!-- Página 2 -->
       <section class="slide theme-2">
         <div class="blob" style="width:260px;height:260px;background:#1ed760;top:15%;left:-60px;"></div>
         <div class="slide-content">
           <span class="eyebrow">Tiempo en sintonía</span>
-          <div class="big-stat">3 meses </div>
-          <h2 class="hero-title" style="font-size:2rem;">Días pensando en ti</h2>
+          <div class="big-stat" id="daysCounter">365</div>
+          <h2 class="hero-title" style="font-size:1.95rem;">Días pensando en ti</h2>
           <p class="subtitle">Miles de mensajes, llamadas eternas y segundos que siempre valieron la pena a tu lado.</p>
         </div>
       </section>
+
+      <!-- Página 3 -->
       <section class="slide theme-3">
         <div class="blob" style="width:250px;height:250px;background:#ff5ca8;bottom:10%;right:-50px;"></div>
         <div class="slide-content">
           <span class="eyebrow">Recuerdo #1 del Año</span>
-          <div class="photo-card"><img src="Foto-01.JPG" alt="Recuerdo 1" /></div>
-          <h2 class="hero-title" style="font-size:1.75rem;">Donde todo se sintió perfecto</h2>
+          <div class="photo-card">
+            <img src="Foto-01.JPG" alt="Nuestro momento favorito" />
+          </div>
+          <h2 class="hero-title" style="font-size:1.7rem;">Donde todo se sintió perfecto</h2>
           <p class="subtitle">Esa sonrisa tuya que convierte cualquier día normal en mi recuerdo favorito.</p>
         </div>
       </section>
+
+      <!-- Página 4 -->
       <section class="slide theme-4">
         <div class="slide-content">
           <span class="eyebrow">Top 5 Momentos</span>
-          <h2 class="hero-title" style="font-size:1.85rem;">Nuestros hits del año</h2>
+          <h2 class="hero-title" style="font-size:1.8rem;">Nuestros hits del año</h2>
           <div class="top-list">
             <div class="top-item">
               <span class="top-rank">1</span>
@@ -165,272 +618,312 @@
               <span class="top-rank">4</span>
               <div class="top-info">
                 <span class="top-title">Abrazos que reinician el mundo</span>
-                <span class="top-meta">Lugar seguro •</span>
+                <span class="top-meta">Lugar seguro • Todo el año</span>
               </div>
             </div>
             <div class="top-item">
               <span class="top-rank">5</span>
               <div class="top-info">
                 <span class="top-title">Cada plan que aún nos falta vivir</span>
-                <span class="top-meta">Próximo estreno • 202……</span>
+                <span class="top-meta">Próximo estreno • 2027</span>
               </div>
-            </div></div>
+            </div>
+          </div>
         </div>
       </section>
+
+      <!-- Página 5 -->
       <section class="slide theme-5">
         <div class="blob" style="width:240px;height:240px;background:#38bdf8;top:10%;right:-40px;"></div>
         <div class="slide-content">
           <span class="eyebrow">Aura de Pareja</span>
-          <div class="photo-card"><img src="Foto-02.JPG" alt="Recuerdo 2" /></div>
-          <h2 class="hero-title" style="font-size:1.75rem;">Complicidad infinita</h2>
+          <div class="photo-card">
+            <img src="Foto-02.JPG" alt="Otro gran momento juntos" />
+          </div>
+          <h2 class="hero-title" style="font-size:1.7rem;">Complicidad infinita</h2>
           <p class="subtitle">Contigo hasta el silencio se siente cómodo, bonito y lleno de paz.</p>
         </div>
       </section>
+
+      <!-- Página 6 -->
       <section class="slide theme-6">
         <div class="blob" style="width:260px;height:260px;background:#b86bff;bottom:5%;left:-50px;"></div>
         <div class="slide-content">
           <span class="eyebrow">Nuestra Banda Sonora</span>
-          <div class="photo-card"><img src="Foto-03.JPG" alt="Recuerdo 3" /></div>
-          <h2 class="hero-title" style="font-size:1.75rem;">Vibra Purple Heart 💜</h2>
+          <div class="photo-card">
+            <img src="Foto-03.JPG" alt="Nuestra vibra" />
+          </div>
+          <h2 class="hero-title" style="font-size:1.7rem;">Vibra Purple Heart 💜</h2>
           <p class="subtitle">Cada canción bonita me recuerda a ti y a las ganas que tengo de seguir sumando historias contigo.</p>
         </div>
       </section>
+
+      <!-- Página 7: Foto #3 + Lista de músicas -->
       <section class="slide theme-7">
         <div class="slide-content">
-          <span class="eyebrow">Tarjeta Resumen</span>
+          <span class="eyebrow">Resumen Final</span>
           <div class="wrapped-poster">
             <div class="poster-header">
-              <img class="poster-thumb" src="Foto-03.JPG" alt="Foto #3 resumen" />
+              <img class="poster-thumb" src="Foto-03.JPG" alt="Foto número 3" />
               <div>
                 <div class="poster-title">Nuestra Historia 2026</div>
-                <div class="poster-sub">Top 0.01% de amor real</div>
+                <div class="poster-sub">Playlist de todo el recorrido</div>
               </div>
             </div>
-            <div class="poster-grid">
-              <div class="poster-box"><div class="poster-label">Mi Persona #1</div><div class="poster-val">Mi Biscoshito 💞</div></div>
-              <div class="poster-box"><div class="poster-label">Estado</div><div class="poster-val">Enamorado x1000</div></div>
-              <div class="poster-box"><div class="poster-label">Mejor Plan</div><div class="poster-val">Cualquiera contigo</div></div>
-              <div class="poster-box"><div class="poster-label">Próxima Meta</div><div class="poster-val">Toda la vida juntos</div></div>
+
+            <div class="tracklist-box">
+              <div class="poster-label">Músicas utilizadas</div>
+              <ol class="tracklist" id="finalTracklist"></ol>
             </div>
-            <div class="poster-music-box">
-              <div class="poster-label" style="color: var(--neon-gold); margin-bottom: 5px;">♪ Músicas utilizadas en el Wrapped</div>
-              <div class="poster-music-list">
-              <div class="poster-music-row">
-                <span class="poster-music-idx">#1</span>
-                <span class="poster-music-name">EMHDM.mp3</span>
-              </div>
-              <div class="poster-music-row">
-                <span class="poster-music-idx">#2</span>
-                <span class="poster-music-name">DONDE SE APRENDE A QUERER.mp3</span>
-              </div>
-              <div class="poster-music-row">
-                <span class="poster-music-idx">#3</span>
-                <span class="poster-music-name">REINA.mp3</span>
-              </div>
-              <div class="poster-music-row">
-                <span class="poster-music-idx">#4</span>
-                <span class="poster-music-name">OTRO MOMENTO.mp3</span>
-              </div>
-              <div class="poster-music-row">
-                <span class="poster-music-idx">#5</span>
-                <span class="poster-music-name">COSAS QUE NO TE DIJE.mp3</span>
-              </div>
-              <div class="poster-music-row">
-                <span class="poster-music-idx">#6</span>
-                <span class="poster-music-name">LÁGRIMAS DE ALEGRÍA.mp3</span>
-              </div>
-              <div class="poster-music-row">
-                <span class="poster-music-idx">#7</span>
-                <span class="poster-music-name">POR SI MAÑANA NO ESTOY.mp3</span>
-              </div></div>
+
+            <div class="poster-footer">
+              <span>NUESTRO WRAPPED</span>
+              <span>PARA MI BISCOSHITO ♥</span>
             </div>
-            <div class="poster-footer"><span>NUESTRO WRAPPED</span><span>HECHO CON AMOR PARA TI ♥</span></div>
           </div>
-          <p class="subtitle" style="font-size:0.88rem;">Gracias por hacer de este año el mejor capítulo de mi vida.</p>
         </div>
       </section>
     </div>
-    <div class="now-playing-chip">
-      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <div class="eq-bars" id="eqBars"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div>
-        <span id="trackLabel" style="font-size:0.74rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">♪ Cargando...</span>
-      </div>
-      <span id="trackTag" style="font-size:0.65rem;font-weight:800;text-transform:uppercase;color:#ffd166;flex-shrink:0;">Melodía</span>
-    </div>
+
     <div class="bottom-controls">
       <button class="btn-nav" id="prevBtn" type="button">← Anterior</button>
-      <span class="hint-text">Mantén presionado para pausar</span>
+      <span class="hint-text">Mantén para pausar</span>
       <button class="btn-nav btn-primary" id="nextBtn" type="button">Siguiente →</button>
     </div>
   </div>
+
   <script>
-    const SLIDE_TRACKS = [{"slideName":"1. Portada","trackTitle":"EMHDM.mp3","mode":"custom","customSrc":"EMHDM.mp3","notes":[349.23,440,523.25,659.25,329.63,392,493.88,587.33,293.66,349.23,440,523.25,261.63,329.63,392,493.88],"tempoMs":520,"wave":"sine"},{"slideName":"2. Días Juntos","trackTitle":"DONDE SE APRENDE A QUERER.mp3","mode":"custom","customSrc":"DONDE SE APRENDE A QUERER.mp3","notes":[261.63,392,440,392,293.66,440,523.25,440,329.63,493.88,587.33,493.88,349.23,523.25,659.25,523.25],"tempoMs":480,"wave":"triangle"},{"slideName":"3. Recuerdo #1","trackTitle":"REINA.mp3","mode":"custom","customSrc":"REINA.mp3","notes":[440,523.25,659.25,783.99,659.25,523.25,392,493.88,587.33,659.25,587.33,493.88,349.23,440,523.25,659.25],"tempoMs":450,"wave":"sine"},{"slideName":"4. Top 5 Momentos","trackTitle":"OTRO MOMENTO.mp3","mode":"custom","customSrc":"OTRO MOMENTO.mp3","notes":[392,493.88,587.33,783.99,329.63,493.88,659.25,493.88,293.66,440,587.33,440,392,587.33,783.99,659.25],"tempoMs":410,"wave":"triangle"},{"slideName":"5. Recuerdo #2","trackTitle":"COSAS QUE NO TE DIJE.mp3","mode":"custom","customSrc":"COSAS QUE NO TE DIJE.mp3","notes":[329.63,415.3,493.88,659.25,493.88,415.3,277.18,329.63,415.3,493.88,369.99,440,554.37,440,329.63,392],"tempoMs":540,"wave":"sine"},{"slideName":"6. Banda Sonora","trackTitle":"LÁGRIMAS DE ALEGRÍA.mp3","mode":"custom","customSrc":"LÁGRIMAS DE ALEGRÍA.mp3","notes":[293.66,349.23,440,587.33,523.25,440,349.23,392,261.63,329.63,392,523.25,493.88,392,329.63,349.23],"tempoMs":470,"wave":"sine"},{"slideName":"7. Resumen Final","trackTitle":"POR SI MAÑANA NO ESTOY.mp3","mode":"custom","customSrc":"POR SI MAÑANA NO ESTOY.mp3","notes":[261.63,329.63,392,523.25,659.25,523.25,392,440,349.23,440,523.25,659.25,587.33,493.88,392,523.25],"tempoMs":510,"wave":"triangle"}];
+    const TRACKS = [
+      { file: "EMHDM.mp3", label: "EMHDM.mp3" },
+      { file: "DONDE SE APRENDE A QUERER.mp3", label: "DONDE SE APRENDE A QUERER.mp3" },
+      { file: "REINA.mp3", label: "REINA.mp3" },
+      { file: "OTRO MOMENTO.mp3", label: "OTRO MOMENTO.mp3" },
+      { file: "COSAS QUE NO TE DIJE.mp3", label: "COSAS QUE NO TE DIJE.mp3" },
+      { file: "LÁGRIMAS DE ALEGRÍA.mp3", label: "LÁGRIMAS DE ALEGRÍA.mp3" },
+      { file: "POR SI MAÑANA NO ESTOY.mp3", label: "POR SI MAÑANA NO ESTOY.mp3" }
+    ];
+
     const slides = Array.from(document.querySelectorAll('.slide'));
     const progressContainer = document.getElementById('progressContainer');
     const slideCounter = document.getElementById('slideCounter');
+    const nowPlaying = document.getElementById('nowPlaying');
+    const finalTracklist = document.getElementById('finalTracklist');
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const startOverlay = document.getElementById('startOverlay');
+    const startBtn = document.getElementById('startBtn');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const tapPrev = document.getElementById('tapPrev');
     const tapNext = document.getElementById('tapNext');
     const appShell = document.querySelector('.app-shell');
-    const audioToggleBtn = document.getElementById('audioToggleBtn');
-    const audioIcon = document.getElementById('audioIcon');
-    const audioText = document.getElementById('audioText');
-    const trackLabel = document.getElementById('trackLabel');
-    const trackTag = document.getElementById('trackTag');
-    const eqBars = document.getElementById('eqBars');
 
-    const SLIDE_DURATION = 6500;
-    let currentIndex = 0, elapsed = 0, lastTimestamp = null, isPaused = false, musicOn = true;
-    let audioCtx = null, masterGain = null, noteTimer = null, noteStep = 0;
-    const customAudio = new Audio();
-    customAudio.loop = true;
-    customAudio.volume = 0.72;
+    // Poblar lista de músicas en la última página
+    finalTracklist.innerHTML = TRACKS.map((t) => `<li>${t.label}</li>`).join('');
 
-    function ensureAudio() {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          audioCtx = new AC();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.14;
-          masterGain.connect(audioCtx.destination);
-        }
+    const SLIDE_DURATION = 7500;
+    let currentIndex = 0;
+    let elapsed = 0;
+    let lastTimestamp = null;
+    let isPaused = true;
+    let audioEnabled = true;
+
+    const audioPlayer = new Audio();
+    audioPlayer.loop = true;
+
+    // Fallback suave si algún archivo no carga
+    let audioCtx = null;
+    let synthTimer = null;
+    const fallbackChords = [
+      [261.63, 329.63, 392.00],
+      [220.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63],
+      [196.00, 246.94, 293.66]
+    ];
+    let chordStep = 0;
+
+    function stopSynthFallback() {
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     }
 
-    function stopSound() {
-      clearInterval(noteTimer);
-      noteTimer = null;
-      customAudio.pause();
-      eqBars.classList.remove('active');
+    function startSynthFallback() {
+      stopSynthFallback();
+      if (!audioEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const playChord = () => {
+          if (!audioEnabled || isPaused) return;
+          const chord = fallbackChords[chordStep % fallbackChords.length];
+          chordStep++;
+          const now = audioCtx.currentTime;
+          chord.forEach((freq) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.025, now + 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 1.45);
+          });
+        };
+
+        playChord();
+        synthTimer = setInterval(playChord, 1500);
+      } catch (_) {}
     }
 
-    function playTone(freq, wave, dur) {
-      if (!audioCtx || !masterGain || !musicOn || isPaused) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const sub = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const subGain = audioCtx.createGain();
-      osc.type = wave || 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(freq * 0.5, now);
-      subGain.gain.setValueAtTime(0.28, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.85, now + 0.045);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-      osc.connect(gain); sub.connect(subGain); subGain.connect(gain); gain.connect(masterGain);
-      osc.start(now); sub.start(now); osc.stop(now + dur + 0.03); sub.stop(now + dur + 0.03);
-    }
+    function playSlideTrack(index) {
+      const track = TRACKS[index] || TRACKS[0];
+      nowPlaying.textContent = `♪ ${track.label}`;
+      stopSynthFallback();
 
-    function playSlideTrack(idx, unlock) {
-      const tr = SLIDE_TRACKS[idx] || SLIDE_TRACKS[0];
-      trackLabel.textContent = '♪ ' + tr.slideName + ' • ' + tr.trackTitle;
-      trackTag.textContent = tr.mode === 'custom' ? (tr.customSrc || 'Audio') : 'Melodía';
-      stopSound();
-      if (!musicOn || isPaused) return;
-
-      if (tr.mode === 'custom' && tr.customSrc) {
-        const encodedSrc = encodeURI(tr.customSrc.trim());
-        if (customAudio.src !== new URL(encodedSrc, window.location.href).href) {
-          customAudio.src = encodedSrc;
-        }
-        customAudio.play().then(() => { eqBars.classList.add('active'); }).catch(() => startSynth(tr, unlock));
+      if (!audioEnabled) {
+        audioPlayer.pause();
         return;
       }
-      startSynth(tr, unlock);
-    }
 
-    function startSynth(tr, unlock) {
-      if (unlock) ensureAudio();
-      if (!audioCtx) return;
-      noteStep = 0;
-      const ms = tr.tempoMs || 480;
-      const dur = Math.max(0.22, (ms / 1000) * 0.92);
-      const runStep = () => {
-        if (!musicOn || isPaused) return;
-        if (audioCtx.state === 'suspended' && unlock) audioCtx.resume().catch(() => {});
-        playTone(tr.notes[noteStep % tr.notes.length], tr.wave, dur);
-        noteStep++;
-      };
-      runStep();
-      eqBars.classList.add('active');
-      noteTimer = setInterval(runStep, ms);
+      audioPlayer.src = encodeURI(track.file);
+      audioPlayer.currentTime = 0;
+      const promise = audioPlayer.play();
+      if (promise && typeof promise.catch === 'function') {
+        promise.catch(() => {
+          startSynthFallback();
+        });
+      }
     }
-
-    audioToggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      musicOn = !musicOn;
-      audioToggleBtn.classList.toggle('playing', musicOn);
-      audioIcon.textContent = musicOn ? '🔊' : '🔇';
-      audioText.textContent = musicOn ? 'ON' : 'OFF';
-      if (musicOn) { ensureAudio(); playSlideTrack(currentIndex, true); }
-      else stopSound();
-    });
 
     const fills = slides.map(() => {
-      const seg = document.createElement('div'); seg.className = 'progress-segment';
-      const fill = document.createElement('div'); fill.className = 'progress-fill';
-      seg.appendChild(fill); progressContainer.appendChild(seg);
+      const seg = document.createElement('div');
+      seg.className = 'progress-segment';
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      seg.appendChild(fill);
+      progressContainer.appendChild(seg);
       return { seg, fill };
     });
 
     function updateUI() {
-      slides.forEach((s, i) => s.classList.toggle('active', i === currentIndex));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === currentIndex);
+      });
+
       fills.forEach((item, i) => {
         item.seg.classList.toggle('done', i < currentIndex);
-        if (i < currentIndex) item.fill.style.width = '100%';
-        else if (i > currentIndex) item.fill.style.width = '0%';
+        if (i < currentIndex) {
+          item.fill.style.width = '100%';
+        } else if (i > currentIndex) {
+          item.fill.style.width = '0%';
+        }
       });
-      slideCounter.textContent = (currentIndex + 1) + ' / ' + slides.length;
+
+      slideCounter.textContent = `${currentIndex + 1} / ${slides.length}`;
       nextBtn.textContent = currentIndex === slides.length - 1 ? 'Repetir ↺' : 'Siguiente →';
-      playSlideTrack(currentIndex, true);
+      playSlideTrack(currentIndex);
     }
 
-    function goToSlide(idx) {
-      currentIndex = (idx < 0 || idx >= slides.length) ? 0 : idx;
-      elapsed = 0; lastTimestamp = null; updateUI();
+    function goToSlide(index) {
+      if (index < 0) currentIndex = 0;
+      else if (index >= slides.length) currentIndex = 0;
+      else currentIndex = index;
+      elapsed = 0;
+      lastTimestamp = null;
+      updateUI();
     }
-    function nextSlide() { goToSlide(currentIndex + 1); }
-    function prevSlide() { if (elapsed > 1500) { elapsed = 0; lastTimestamp = null; playSlideTrack(currentIndex, true); } else { goToSlide(currentIndex - 1); } }
 
-    function tick(ts) {
-      if (!lastTimestamp) lastTimestamp = ts;
-      const delta = ts - lastTimestamp; lastTimestamp = ts;
+    function nextSlide() {
+      goToSlide(currentIndex + 1);
+    }
+
+    function prevSlide() {
+      if (elapsed > 1500) {
+        elapsed = 0;
+        lastTimestamp = null;
+      } else {
+        goToSlide(currentIndex - 1);
+      }
+    }
+
+    function tick(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
       if (!isPaused) {
         elapsed += delta;
-        fills[currentIndex].fill.style.width = Math.min((elapsed / SLIDE_DURATION) * 100, 100) + '%';
-        if (elapsed >= SLIDE_DURATION) nextSlide();
+        const pct = Math.min((elapsed / SLIDE_DURATION) * 100, 100);
+        fills[currentIndex].fill.style.width = `${pct}%`;
+        if (elapsed >= SLIDE_DURATION) {
+          nextSlide();
+        }
       }
+
       requestAnimationFrame(tick);
     }
 
-    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); ensureAudio(); nextSlide(); });
-    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); ensureAudio(); prevSlide(); });
-    tapNext.addEventListener('click', () => { ensureAudio(); nextSlide(); });
-    tapPrev.addEventListener('click', () => { ensureAudio(); prevSlide(); });
-
-    appShell.addEventListener('pointerdown', (e) => {
-      ensureAudio();
-      if (e.target.closest('button')) return;
-      isPaused = true;
-      stopSound();
+    startBtn.addEventListener('click', () => {
+      startOverlay.classList.add('hidden');
+      isPaused = false;
+      lastTimestamp = null;
+      playSlideTrack(0);
     });
 
-    const endHold = () => {
-      if (isPaused) {
-        isPaused = false;
-        lastTimestamp = null;
-        if (musicOn) playSlideTrack(currentIndex, true);
+    audioToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioEnabled = !audioEnabled;
+      audioToggleBtn.textContent = audioEnabled ? '🔊 Audio ON' : '🔇 Audio OFF';
+      if (audioEnabled) {
+        playSlideTrack(currentIndex);
+      } else {
+        audioPlayer.pause();
+        stopSynthFallback();
+      }
+    });
+
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nextSlide();
+    });
+
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      prevSlide();
+    });
+
+    tapNext.addEventListener('click', nextSlide);
+    tapPrev.addEventListener('click', prevSlide);
+
+    const pauseStart = () => {
+      if (!startOverlay.classList.contains('hidden')) return;
+      isPaused = true;
+      audioPlayer.pause();
+    };
+
+    const pauseEnd = () => {
+      if (!startOverlay.classList.contains('hidden')) return;
+      isPaused = false;
+      lastTimestamp = null;
+      if (audioEnabled && audioPlayer.src) {
+        audioPlayer.play().catch(() => {});
       }
     };
-    window.addEventListener('pointerup', endHold);
-    window.addEventListener('pointercancel', endHold);
+
+    appShell.addEventListener('pointerdown', (e) => {
+      if (e.target.tagName !== 'BUTTON') pauseStart();
+    });
+    window.addEventListener('pointerup', pauseEnd);
+    window.addEventListener('pointercancel', pauseEnd);
+
     window.addEventListener('keydown', (e) => {
-      ensureAudio();
       if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
       if (e.key === 'ArrowLeft') prevSlide();
     });
